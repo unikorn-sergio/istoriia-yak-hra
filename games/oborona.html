@@ -44,7 +44,11 @@
   main{ padding:4px 16px 16px; }
   .card{ background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 14px 14px; }
   .card h2{ margin:0; font-size:1.35rem; }
-  .about{ margin:8px 0 0; max-width:110ch; font-size:.9rem; }
+  @media (max-width: 600px){
+    .ob-head{ padding:4px 8px 0; }
+    main{ padding:4px 6px 10px; }
+    .card{ padding:6px; border-radius:6px; }
+  }
 </style>
 </head>
 <body>
@@ -67,10 +71,7 @@
       art: 'oborona/maneken/',
       scene: 'oborona/scene.js',
       stateKey: 'histgame_oborona',
-      gameId: m ? decodeURIComponent(m[1]) : 'oborona',
-      about: 'Загін найманців тримає точку від хвиль скелетів, щоразу більших. ' +
-             'Ліворуч — питання з історії України: правильна відповідь дає монети, серія правильних — більше. ' +
-             'За монети наймайте воїнів (до 15), вишколюйте їх і ставте барикади; полягли всі найманці — гра починається заново.'
+      gameId: m ? decodeURIComponent(m[1]) : 'oborona'
     });
   })();
 </script>

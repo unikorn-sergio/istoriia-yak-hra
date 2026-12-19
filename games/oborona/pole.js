@@ -325,7 +325,8 @@
                             return [["skelet-spys", 1 - luk - shch], ["skelet-shchyt", shch], ["skelet-luk", luk]]; },
                 spawn: [1200, 3000], after: 3500, hold: 2,     // hold — списники не женуться далі 2 клітинок за барикаду
                 barW: 76, barReach: 60,                         // ширина квадрата; з якої відстані скелет б'є барикаду
-                cropTop: 2 };                                   // поле нижче на 2 клітинки: верхні рядки порожні (слово куратора 2026-12-19)                       // ширина квадрата; з якої відстані скелет б'є барикаду
+                cropTop: 2,
+                hideCols: 2, minScale: 0.6 };                   // поле не дрібніше 0,6 — інакше до 2 правих клітинок ховаються (прокрутка)                                   // поле нижче на 2 клітинки: верхні рядки порожні (слово куратора 2026-12-19)                       // ширина квадрата; з якої відстані скелет б'є барикаду
   const DEF_UNITS = [["spysnyk", "Списник-щитоносець"], ["arbaletnyk", "Арбалетник"], ["pushkar", "Оператор «Пушкаря»"]];
   const DEF_FACTS = ["../data/facts/_schema.js", "../data/facts/_templates.js", "../data/facts/_index.js", "../shared/js/facts-adapter.js"];
   /* Рівні арени: підлога, бічні сходи, середня платформа. */
@@ -440,7 +441,6 @@
     const info = el("p", "field-info");
     const legend = el("ul", "pole-legend");
     main.append(info, legend);
-    if(CFG.only) main.appendChild(about);                           // опис гри — під полем, щоб поле й керування були вище
     CFG.view.appendChild(card);
     CFG.foldable({ key: "pole|pole", section: card, head: h2, desc: [about, source], anim: [form, stage] });
     if(CFG.only){                                                   // гра: один варіант, без перемикачів хаба
@@ -448,7 +448,8 @@
       form.style.display = "none";
       source.style.display = "none";
       h2.style.display = "none";                                   // назва гри — у шапці сторінки
-      about.textContent = CFG.about || "";
+      /* жодного пояснювального тексту (слово куратора 2026-12-19): лише керування й поле */
+      [about, info, legend].forEach(n=>{ n.style.display = "none"; });
     }
 
     let alive = true, raf = 0, paused = 0, L = null, actors = [], seq = 0, octo = [], lastFit = 0, scaleSig = "";
@@ -461,14 +462,24 @@
     const pick = list=>list[Math.floor(Math.random() * list.length)];
 
     /* масштаб: «вмістити» — до ширини сторінки (не більше 1:1), інакше — кнопки масштабу хаба (64 px клітинки = 1:1) */
+    const oneColumn = ()=>matchMedia("(max-width: 900px)").matches;   // те саме, що @media у pole.css
     function fit(force){
       if(!L) return;
       const hub = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cell")) || 128;
       let s = cFit.checked ? Math.min(1, (wrap.clientWidth || L.w) / L.w) : hub / 64;
-      if(cFit.checked && mode === "defense"){                       // рядок керування й поле — разом у висоту вікна
-        /* гра (only) — від верху сторінки, бо гортати її не треба; хаб — від верху сцени */
-        const above = wrap.getBoundingClientRect().top - (CFG.only ? -scrollY : stage.getBoundingClientRect().top);
-        s = Math.min(s, Math.max(0.2, (innerHeight - above - 16) / L.h));
+      if(cFit.checked && mode === "defense"){
+        /* поле — у вікні з прокруткою (слово куратора 2026-12-19, адаптивність): поки поле
+           ціле не дрібніше DEF.minScale, воно вміщається повністю; на вужчому екрані
+           воно не меншає далі, а до DEF.hideCols крайніх правих клітинок ховаються за
+           край вікна — їх видно прокруткою */
+        const W = wrap.clientWidth || L.w, C = POLE.cell;
+        const sFull = W / L.w, sCut = W / Math.max(C, L.w - DEF.hideCols * C);
+        s = Math.min(1, Math.max(sFull, Math.min(sCut, DEF.minScale)));
+        /* рядок керування й поле — разом у висоту вікна; в одну колонку (вузький екран) —
+           від верху сцени, бо питання стоять нижче поля */
+        const above = oneColumn() ? wrap.getBoundingClientRect().top - stage.getBoundingClientRect().top
+                    : wrap.getBoundingClientRect().top - (CFG.only ? -scrollY : stage.getBoundingClientRect().top);
+        s = Math.min(s, Math.max(0.15, (innerHeight - above - 16) / L.h));
       }
       const sig = s.toFixed(4) + "|" + L.w + "|" + L.h;
       if(!force && sig === scaleSig) return;
@@ -1545,6 +1556,7 @@
          вікна разом із полем: не влазить — шрифт меншає кроками до половини */
       function fitQuiz(){
         if(mode !== "defense") return;
+        if(oneColumn()){ dSide.style.maxHeight = ""; qBox.style.fontSize = ""; return; }   // питання під полем, гортаються
         const top = CFG.only ? dSide.getBoundingClientRect().top + scrollY : 8;
         const avail = Math.max(200, innerHeight - top - 8);
         dSide.style.maxHeight = avail + "px";

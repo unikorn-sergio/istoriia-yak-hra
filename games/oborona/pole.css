@@ -62,7 +62,8 @@
 .def-quiz{ font-size:1rem; }
 .def-side, .def-bar{ padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); }
 .def-bar{ margin-bottom:8px; }
-@media (max-width: 900px){ .pole-stage.-def{ grid-template-columns:1fr; } .def-side{ position:static; max-height:none; } }
+/* вузький екран (планшет, телефон): одна колонка — ресурс і найм, поле, під ним питання */
+@media (max-width: 900px){ .pole-stage.-def{ grid-template-columns:minmax(0, 1fr); } .def-side{ position:static; max-height:none; order:2; } }
 .def-side h3, .def-bar h3{ margin:0 0 6px; font-size:1rem; }
 .def-res{ display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center; font-size:.95rem; }
 .def-res b{ font-size:1.1rem; }
@@ -105,3 +106,12 @@
 .def-hire.-arbaletnyk{ background:#f2cd2e; border-color:#b38f0b; color:#3a2e00; }
 .def-hire.-pushkar{ background:#f08a24; border-color:#b25d0c; color:#fff; }
 .def-shop button.def-hire:disabled{ opacity:.45; cursor:default; }
+/* телефон: точки уваги лишаються найбільшими, але не вдвічі — інакше рядок найму займає весь екран */
+@media (max-width: 600px){
+  .def-res button.def-wave, .def-shop button.def-hire{ font-size:1.2rem; }
+  .def-q{ font-size:1.45em; }
+  .def-opts button, .def-quiz button.-next{ font-size:1.3em; }
+  .def-verdict{ font-size:1.4em; }
+  .def-fact{ font-size:1.15em; }
+  .def-side, .def-bar{ padding:8px; }
+}
