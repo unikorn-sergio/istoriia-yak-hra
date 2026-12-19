@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оборона точки — Історія як гра</title>
+
+<!-- FOUC-guard. Копія docs/head-fragment.html — мусить бути інлайновим і
+     стояти ДО стилів, інакше темна тема блимає світлим (пастка N11). -->
+<script>
+  (function () {
+    'use strict';
+    try {
+      var root = document.documentElement;
+      if (localStorage.getItem('histgame_theme') === 'dark') {
+        root.setAttribute('data-theme-dark', '1');
+      }
+      var size = localStorage.getItem('histgame_fontsize');
+      if (size === 'lg') { root.classList.add('font-lg'); }
+      if (size === 'xl') { root.classList.add('font-xl'); }
+      if (localStorage.getItem('histgame_reducemotion') === '1') {
+        root.classList.add('reduce-motion');
+      }
+      if (localStorage.getItem('histgame_highcontrast') === '1') {
+        root.classList.add('high-contrast');
+      }
+    } catch (e) { /* приватний режим — лишаємо типову тему */ }
+  })();
+</script>
+
+<!-- Вигляд — як «Поле» хаба персонажів (characters_generator/), звідки гра взята:
+     ті самі змінні й шрифт; reset.css і theme.css платформи навмисно не
+     підключено — вони переписали б кнопки поля. Рушій і стилі поля — КОПІЇ
+     (oborona/pole.js, oborona/pole.css), їх пише tools/oborona-sync.py. -->
+<link rel="stylesheet" href="oborona/pole.css">
+<style>
+  :root{ --ink:#2a2118; --paper:#f4ecdc; --card:#fffaf0; --line:#c9b89a; --muted:#6b5a44; --accent:#7a1f24; }
+  *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  body{ margin:0; font:16px/1.45 Georgia, "Times New Roman", serif; color:var(--ink); background:var(--paper); }
+  a{ color:var(--accent); }
+  .ob-head{ display:flex; flex-wrap:wrap; gap:4px 18px; align-items:baseline; padding:6px 16px 2px; font-size:.9rem; }
+  .ob-head h1{ margin:0; font-size:1.35rem; }
+  main{ padding:4px 16px 16px; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 14px 14px; }
+  .card h2{ margin:0; font-size:1.35rem; }
+  .about{ margin:8px 0 0; max-width:110ch; font-size:.9rem; }
+</style>
+</head>
+<body>
+<script src="../shared/js/analytics.js"></script>
+<header class="ob-head">
+  <h1>Оборона точки</h1>
+  <a href="../index.html">← на головну «Історії як гри»</a>
+</header>
+<main id="view"></main>
+
+<script src="oborona/pole.js"></script>
+<script>
+  (function () {
+    'use strict';
+    /* id сесії — з ?game=, як в інших іграх; без нього — 'oborona' */
+    var m = /[?&]game=([^&]+)/.exec(location.search);
+    window.PoleField.mount({
+      view: document.getElementById('view'),
+      only: 'defense',
+      art: 'oborona/maneken/',
+      scene: 'oborona/scene.js',
+      stateKey: 'histgame_oborona',
+      gameId: m ? decodeURIComponent(m[1]) : 'oborona',
+      about: 'Загін найманців тримає точку від хвиль скелетів, щоразу більших. ' +
+             'Ліворуч — питання з історії України: правильна відповідь дає монети, серія правильних — більше. ' +
+             'За монети наймайте воїнів (до 15), вишколюйте їх і ставте барикади; полягли всі найманці — гра починається заново.'
+    });
+  })();
+</script>
+</body>
+</html>
